@@ -7,14 +7,14 @@ object Biblioteca {
     val prestamos = mutableListOf<Prestamo>()
     val usuarios = mutableListOf<Usuario>()
     val libros = mutableListOf<Libro>()
-    fun comenzar(){
+    fun comenzar() {
         var salir = false
-        while(!salir){
+        while (!salir) {
             val opcion = Depurar.leerString(menu())
-            when(opcion){
+            when (opcion) {
                 "0" -> salir = true
-                "1" -> salir = true
-                "2" -> salir = true
+                "1" -> registrarLibro()
+                "2" -> registrarUsuario()
                 "3" -> salir = true
                 "4" -> salir = true
                 "5" -> salir = true
@@ -23,6 +23,7 @@ object Biblioteca {
                 "8" -> salir = true
             }
         }
+        println("Cerrando biblioteca...")
     }
 
 
@@ -39,4 +40,55 @@ object Biblioteca {
                 "0. Salir\n" +
                 "Seleccione una opción:"
     }
+
+    private fun registrarLibro() {
+        var id=0
+        do {
+        id = Depurar.leerInt("Introduce el id del libro:")
+        }while (idLibroRepetido(id))
+        val titulo = Depurar.leerString("Introduce el nombre del libro: ")
+        val autor = Depurar.leerString("Introduce el autor del libro: ")
+
+        libros.add(Libro(id, titulo, autor))
+        println("Libro $titulo registrado correctamente")
+    }
+
+    private fun idLibroRepetido(idNuevo: Int): Boolean {
+        if (libros.isEmpty()) {
+            return false
+        }
+        for (libro in libros) {
+            if (libro.id == idNuevo) {
+                println("Este id ya esta en uso")
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun registrarUsuario() {
+        var id=0
+        do {
+            id = Depurar.leerInt("Introduce el id del usuario:")
+        }while (idUsuarioRepetido(id))
+        val nombre = Depurar.leerString("Introduce el nombre del usuario: ")
+        val apellido = Depurar.leerString("Introduce el apellido del usuario: ")
+
+        usuarios.add(Usuario(id, nombre, apellido))
+        println("Usuario $nombre registrado correctamente")
+    }
+
+    private fun idUsuarioRepetido(idNuevo: Int): Boolean {
+        if (usuarios.isEmpty()) {
+            return false
+        }
+        for (libro in usuarios) {
+            if (libro.id == idNuevo) {
+                println("Este id ya esta en uso")
+                return true
+            }
+        }
+        return false
+    }
+
 }
