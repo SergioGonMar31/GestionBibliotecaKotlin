@@ -15,8 +15,8 @@ object Biblioteca {
                 "0" -> salir = true
                 "1" -> registrarLibro()
                 "2" -> registrarUsuario()
-                "3" -> salir = true
-                "4" -> salir = true
+                "3" -> listarLibro()
+                "4" -> listarUsuario()
                 "5" -> salir = true
                 "6" -> salir = true
                 "7" -> salir = true
@@ -89,6 +89,20 @@ object Biblioteca {
             }
         }
         return false
+    }
+
+    private fun listarLibro() {
+        var i = 0
+        for (libro in libros) {
+            println("$i - ${libro.toString()}")
+        }
+    }
+    private fun listarUsuario() {
+        var i = 0
+        for (usuario in usuarios) {
+            i++
+            println("$i - ${usuario.toString()}")
+        }
     }
 
 }
