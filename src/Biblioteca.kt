@@ -21,7 +21,7 @@ object Biblioteca {
                 "5" -> registrarPrestamo()
                 "6" -> devolverLibro()
                 "7" -> listarPrestamo()
-                "8" -> salir = true
+                "8" -> buscarLibro()
             }
         }
         println("Cerrando biblioteca...")
@@ -103,6 +103,7 @@ object Biblioteca {
         }
         var i = 0
         for (libro in libros) {
+            i++
             println("$i - ${libro.toString()}")
         }
     }
@@ -158,7 +159,7 @@ object Biblioteca {
         println("Préstamo realizado")
     }
 
-    private fun devolverLibro(){
+    private fun devolverLibro() {
         if (prestamos.all { it.devuelto } || prestamos.isEmpty()) {
             println("No hay prestamos activos")
             return
@@ -180,7 +181,7 @@ object Biblioteca {
         println("Libro Devuelto")
     }
 
-    private fun listarPrestamo(){
+    private fun listarPrestamo() {
         if (prestamos.isEmpty()) {
             println("No hay prestamos activos")
             return
@@ -191,10 +192,28 @@ object Biblioteca {
                 i++
                 println(
                     "$i:\n" +
-                        "Titulo: ${libros.find { it.id == prestamo.idLibro }?.titulo}\n" +
-                        "Nombre y Apellido: ${usuarios.find { it.id == prestamo.idUsuario }?.nombre + " " + usuarios.find { it.id == prestamo.idUsuario }?.apellidos}\n" +
-                        "Fecha Préstamo: ${prestamo.fechaPrestamo}"
+                            "Titulo: ${libros.find { it.id == prestamo.idLibro }?.titulo}\n" +
+                            "Nombre y Apellido: ${usuarios.find { it.id == prestamo.idUsuario }?.nombre + " " + usuarios.find { it.id == prestamo.idUsuario }?.apellidos}\n" +
+                            "Fecha Préstamo: ${prestamo.fechaPrestamo}"
                 )
+            }
+        }
+    }
+
+    private fun buscarLibro() {
+        if (libros.isEmpty()) {
+            println("No hay libros registrados")
+            return
+        }
+        val busqueda = Depurar.leerString("Introduce el libro que quieres buscar.")
+        val resultados = libros.filter { it.titulo.contains(busqueda, ignoreCase = true) }
+        var i = 0
+        if (resultados.isEmpty()) {
+            println("No hay resultados")
+        } else {
+            for (libro in resultados) {
+                i++
+                println("$i - ${libro.toString()}")
             }
         }
     }
