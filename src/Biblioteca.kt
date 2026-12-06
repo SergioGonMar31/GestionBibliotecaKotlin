@@ -19,8 +19,8 @@ object Biblioteca {
                 "3" -> listarLibro()
                 "4" -> listarUsuario()
                 "5" -> registrarPrestamo()
-                "6" -> salir = true
-                "7" -> salir = true
+                "6" -> devolverLibro()
+                "7" -> listarPrestamo()
                 "8" -> salir = true
             }
         }
@@ -129,7 +129,7 @@ object Biblioteca {
             return
         }
 
-        if(libros.any{it.disponible == false}){
+        if (libros.all { !it.disponible }) {
             println("Todos los libros estan prestados")
             return
         }
@@ -139,7 +139,7 @@ object Biblioteca {
             idLibro = Depurar.leerInt("Introduce el ID del libro que quieres prestar:")
             if (!buscarIDLibro(idLibro)) {
                 println("No se encuentra un libro con ese ID")
-            }else if (libros.find { it.id == idLibro }?.disponible == false) {
+            } else if (libros.find { it.id == idLibro }?.disponible == false) {
                 println("Este libro no esta disponible")
                 return
             }
@@ -152,6 +152,50 @@ object Biblioteca {
             }
         } while (!buscarIDUsuario(idUsuario))
         val fechaPrestamo = LocalDate.now().toString()
+
         prestamos.add(Prestamo(idLibro, idUsuario, fechaPrestamo))
+        libros.find { it.id == idLibro }?.disponible = false
+        println("Préstamo realizado")
+    }
+
+    private fun devolverLibro(){
+        if (prestamos.all { it.devuelto } || prestamos.isEmpty()) {
+            println("No hay prestamos activos")
+            return
+        }
+        var idLibro = 0
+        do {
+            var disponible = true
+            idLibro = Depurar.leerInt("Introduce el ID del libro que quieres devolver:")
+            if (!buscarIDLibro(idLibro)) {
+                println("No se encuentra un libro con ese ID")
+            } else if (libros.find { it.id == idLibro }?.disponible == true) {
+                println("Este libro no esta prestado")
+                return
+            }
+        } while (!buscarIDLibro(idLibro))
+
+        prestamos.find { it.idLibro == idLibro }?.devuelto = true
+        libros.find { it.id == idLibro }?.disponible = true
+        println("Libro Devuelto")
+    }
+
+    private fun listarPrestamo(){
+        if (prestamos.isEmpty()) {
+            println("No hay prestamos activos")
+            return
+        }
+        var i = 0
+        for (prestamo in prestamos) {
+            if (prestamo.devuelto == false) {
+                i++
+                println(
+                    "$i:\n" +
+                        "Titulo: ${libros.find { it.id == prestamo.idLibro }?.titulo}\n" +
+                        "Nombre y Apellido: ${usuarios.find { it.id == prestamo.idUsuario }?.nombre + " " + usuarios.find { it.id == prestamo.idUsuario }?.apellidos}\n" +
+                        "Fecha Préstamo: ${prestamo.fechaPrestamo}"
+                )
+            }
+        }
     }
 }
