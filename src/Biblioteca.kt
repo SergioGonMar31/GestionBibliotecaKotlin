@@ -2,6 +2,7 @@ import modelo.Libro
 import modelo.Prestamo
 import modelo.Usuario
 import utiles.Depurar
+import java.time.LocalDate
 
 object Biblioteca {
     val prestamos = mutableListOf<Prestamo>()
@@ -17,7 +18,7 @@ object Biblioteca {
                 "2" -> registrarUsuario()
                 "3" -> listarLibro()
                 "4" -> listarUsuario()
-                "5" -> salir = true
+                "5" -> registrarPrestamo()
                 "6" -> salir = true
                 "7" -> salir = true
                 "8" -> salir = true
@@ -42,10 +43,13 @@ object Biblioteca {
     }
 
     private fun registrarLibro() {
-        var id=0
+        var id = 0
         do {
-        id = Depurar.leerInt("Introduce el id del libro:")
-        }while (idLibroRepetido(id))
+            id = Depurar.leerInt("Introduce el ID del libro:")
+            if (buscarIDLibro(id)) {
+                println("Este ID ya esta en uso")
+            }
+        } while (buscarIDLibro(id))
         val titulo = Depurar.leerString("Introduce el nombre del libro: ")
         val autor = Depurar.leerString("Introduce el autor del libro: ")
 
@@ -53,13 +57,12 @@ object Biblioteca {
         println("Libro $titulo registrado correctamente")
     }
 
-    private fun idLibroRepetido(idNuevo: Int): Boolean {
+    private fun buscarIDLibro(idNuevo: Int): Boolean {
         if (libros.isEmpty()) {
             return false
         }
         for (libro in libros) {
             if (libro.id == idNuevo) {
-                println("Este id ya esta en uso")
                 return true
             }
         }
@@ -67,10 +70,13 @@ object Biblioteca {
     }
 
     private fun registrarUsuario() {
-        var id=0
+        var id = 0
         do {
-            id = Depurar.leerInt("Introduce el id del usuario:")
-        }while (idUsuarioRepetido(id))
+            id = Depurar.leerInt("Introduce el ID del usuario:")
+            if (buscarIDUsuario(id)) {
+                println("Este ID ya esta en uso")
+            }
+        } while (buscarIDUsuario(id))
         val nombre = Depurar.leerString("Introduce el nombre del usuario: ")
         val apellido = Depurar.leerString("Introduce el apellido del usuario: ")
 
@@ -78,13 +84,12 @@ object Biblioteca {
         println("Usuario $nombre registrado correctamente")
     }
 
-    private fun idUsuarioRepetido(idNuevo: Int): Boolean {
+    private fun buscarIDUsuario(idNuevo: Int): Boolean {
         if (usuarios.isEmpty()) {
             return false
         }
         for (libro in usuarios) {
             if (libro.id == idNuevo) {
-                println("Este id ya esta en uso")
                 return true
             }
         }
@@ -92,12 +97,21 @@ object Biblioteca {
     }
 
     private fun listarLibro() {
+        if (libros.isEmpty()) {
+            println("No hay libros registrados")
+            return
+        }
         var i = 0
         for (libro in libros) {
             println("$i - ${libro.toString()}")
         }
     }
+
     private fun listarUsuario() {
+        if (usuarios.isEmpty()) {
+            println("No hay usuarios registrados")
+            return
+        }
         var i = 0
         for (usuario in usuarios) {
             i++
@@ -105,4 +119,39 @@ object Biblioteca {
         }
     }
 
+    private fun registrarPrestamo() {
+        if (usuarios.isEmpty()) {
+            println("No hay usuarios registrados")
+            return
+        }
+        if (libros.isEmpty()) {
+            println("No hay libros registrados")
+            return
+        }
+
+        if(libros.any{it.disponible == false}){
+            println("Todos los libros estan prestados")
+            return
+        }
+        var idLibro = 0
+        do {
+            var disponible = true
+            idLibro = Depurar.leerInt("Introduce el ID del libro que quieres prestar:")
+            if (!buscarIDLibro(idLibro)) {
+                println("No se encuentra un libro con ese ID")
+            }else if (libros.find { it.id == idLibro }?.disponible == false) {
+                println("Este libro no esta disponible")
+                return
+            }
+        } while (!buscarIDLibro(idLibro))
+        var idUsuario = 0
+        do {
+            idUsuario = Depurar.leerInt("Introduce el ID del usuario que va a hacer el prestamo:")
+            if (!buscarIDUsuario(idUsuario)) {
+                println("No se encuentra un usuario con ese ID")
+            }
+        } while (!buscarIDUsuario(idUsuario))
+        val fechaPrestamo = LocalDate.now().toString()
+        prestamos.add(Prestamo(idLibro, idUsuario, fechaPrestamo))
+    }
 }
